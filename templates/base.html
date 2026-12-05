@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}HeartGuard AI{% endblock %}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── Sidebar Navigation ─────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 35s-14-9.2-14-18.5C6 10.1 10.9 6 16 6c2.4 0 4.7 1 6.4 2.6A8.3 8.3 0 0124 6c5.1 0 10 4.1 10 10.5C34 25.8 20 35 20 35z" fill="url(#hg)" />
+          <polyline points="10,20 14,26 20,14 26,23 30,19" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <defs>
+            <linearGradient id="hg" x1="6" y1="6" x2="34" y2="35">
+              <stop offset="0%" stop-color="#E74C3C"/>
+              <stop offset="100%" stop-color="#C0392B"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">HeartGuard</span>
+        <span class="logo-sub">AI Healthcare</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('predict') }}" class="nav-item {% if request.endpoint == 'predict' %}active{% endif %}">
+        <i class="fa-solid fa-stethoscope"></i>
+        <span>Check Risk</span>
+      </a>
+      <a href="{{ url_for('history') }}" class="nav-item {% if request.endpoint == 'history' %}active{% endif %}">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>History</span>
+        {% if history_count > 0 %}
+        <span class="nav-badge">{{ history_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('report_upload') }}" class="nav-item {% if request.endpoint in ['report_upload','report_review'] %}active{% endif %}">
+        <i class="fa-solid fa-file-medical"></i><span>Report OCR</span>
+      </a>
+      <a href="{{ url_for('assistant') }}" class="nav-item {% if request.endpoint == 'assistant' %}active{% endif %}">
+        <i class="fa-solid fa-robot"></i><span>AI Assistant</span>
+      </a>
+      <a href="{{ url_for('about') }}" class="nav-item {% if request.endpoint == 'about' %}active{% endif %}">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>About</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="disclaimer-badge">
+        <i class="fa-solid fa-shield-heart"></i>
+        <span>For educational use only. Not a medical diagnosis tool.</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Mobile Top Bar ─────────────────────────────────────── -->
+  <header class="mobile-header">
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="mobile-logo">
+      <span>Heart<span class="text-red">Guard</span> AI</span>
+    </div>
+    <a href="{{ url_for('predict') }}" class="mobile-cta">
+      <i class="fa-solid fa-stethoscope"></i>
+    </a>
+  </header>
+
+  <!-- ── Sidebar overlay for mobile ───────────────────────────── -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ── Main Content ──────────────────────────────────────────── -->
+  <main class="main-content" id="mainContent">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-messages">{% for category, message in messages %}<div class="info-card">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- App JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% block title %}Check Risk — HeartGuard AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Heart Risk Assessment</h1>
+    <p class="page-sub">Enter your clinical data below. All 13 parameters are used by the AI model.</p>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">
+  <i class="fa-solid fa-circle-exclamation"></i>
+  <strong>Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+<!-- ── Multi-Step Form ─────────────────────────────── -->
+<div class="form-wrapper">
+
+  <!-- Step Progress -->
+  <div class="step-progress">
+    <div class="step-progress-bar" id="progressBar" style="width:33%"></div>
+  </div>
+  <div class="step-indicators">
+    <div class="step-ind active" id="ind-1">
+      <div class="si-num">1</div>
+      <span>Personal Info</span>
+    </div>
+    <div class="step-ind" id="ind-2">
+      <div class="si-num">2</div>
+      <span>Cardiac Metrics</span>
+    </div>
+    <div class="step-ind" id="ind-3">
+      <div class="si-num">3</div>
+      <span>Advanced Tests</span>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('predict') }}" id="predictForm">
+
+    <!-- ── Step 1: Personal Info ───────────────────── -->
+    <div class="form-step" id="step-1">
+      <div class="form-step-header">
+        <div class="step-icon-lg"><i class="fa-solid fa-user-circle"></i></div>
+        <div>
+          <h2>Personal Information</h2>
+          <p>Basic demographic and clinical history</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="age">
+            <i class="fa-solid fa-cake-candles"></i> Age (years)
+          </label>
+          <input type="number" id="age" name="age" min="20" max="90" value="50" required class="form-input" />
+          <span class="form-hint">Enter age between 20–90 years</span>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-venus-mars"></i> Biological Sex</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="sex" value="1" checked />
+              <div class="rc-content">
+                <i class="fa-solid fa-mars"></i>
+                <span>Male</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="sex" value="0" />
+              <div class="rc-content">
+                <i class="fa-solid fa-venus"></i>
+                <span>Female</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group form-group-full">
+          <label for="cp">
+            <i class="fa-solid fa-heart-crack"></i> Chest Pain Type
+          </label>
+          <div class="select-cards">
+            <label class="select-card">
+              <input type="radio" name="cp" value="3" />
+              <div class="sc-content">
+                <span class="sc-num">Type 3</span>
+                <strong>Typical Angina</strong>
+                <p>Classic chest pressure or squeezing pain</p>
+              </div>
+            </label>
+            <label class="select-card">
+              <input type="radio" name="cp" value="1" />
+              <div class="sc-content">
+                <span class="sc-num">Type 1</span>
+                <strong>Atypical Angina</strong>
+                <p>Chest pain not fitting typical pattern</p>
+              </div>
+            </label>
+            <label class="select-card">
+              <input type="radio" name="cp" value="2" />
+              <div class="sc-content">
+                <span class="sc-num">Type 2</span>
+                <strong>Non-Anginal Pain</strong>
+                <p>Chest pain unrelated to coronary artery disease</p>
+              </div>
+            </label>
+            <label class="select-card">
+              <input type="radio" name="cp" value="0" checked />
+              <div class="sc-content">
+                <span class="sc-num">Type 0</span>
+                <strong>Asymptomatic</strong>
+                <p>No chest pain symptoms present</p>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <div></div>
+        <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+          Next: Cardiac Metrics <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Step 2: Cardiac Metrics ─────────────────── -->
+    <div class="form-step hidden" id="step-2">
+      <div class="form-step-header">
+        <div class="step-icon-lg"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <h2>Cardiac Metrics</h2>
+          <p>Blood pressure, cholesterol, and heart rate data</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="trestbps">
+            <i class="fa-solid fa-gauge-high"></i> Resting Blood Pressure (mmHg)
+          </label>
+          <div class="slider-wrap">
+            <input type="range" id="trestbps" name="trestbps" min="80" max="200" value="120" class="form-slider" oninput="updateVal('trestbps','bpVal')" />
+            <span class="slider-val" id="bpVal">120</span>
+          </div>
+          <div class="slider-labels"><span>80</span><span>140 (High)</span><span>200</span></div>
+        </div>
+
+        <div class="form-group">
+          <label for="chol">
+            <i class="fa-solid fa-droplet"></i> Serum Cholesterol (mg/dl)
+          </label>
+          <div class="slider-wrap">
+            <input type="range" id="chol" name="chol" min="100" max="600" value="200" class="form-slider" oninput="updateVal('chol','cholVal')" />
+            <span class="slider-val" id="cholVal">200</span>
+          </div>
+          <div class="slider-labels"><span>100</span><span>240 (High)</span><span>600</span></div>
+        </div>
+
+        <div class="form-group">
+          <label for="thalach">
+            <i class="fa-solid fa-heart-pulse"></i> Maximum Heart Rate Achieved (BPM)
+          </label>
+          <div class="slider-wrap">
+            <input type="range" id="thalach" name="thalach" min="60" max="220" value="150" class="form-slider" oninput="updateVal('thalach','thalVal')" />
+            <span class="slider-val" id="thalVal">150</span>
+          </div>
+          <div class="slider-labels"><span>60</span><span>150</span><span>220</span></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-cookie-bite"></i> Fasting Blood Sugar > 120 mg/dl</label>
+          <div class="toggle-group">
+            <label class="toggle-card">
+              <input type="radio" name="fbs" value="0" checked />
+              <div class="tc-content">
+                <i class="fa-solid fa-xmark"></i>
+                <span>No (≤ 120 mg/dl)</span>
+              </div>
+            </label>
+            <label class="toggle-card">
+              <input type="radio" name="fbs" value="1" />
+              <div class="tc-content">
+                <i class="fa-solid fa-check"></i>
+                <span>Yes (> 120 mg/dl)</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-wave-square"></i> Resting ECG Results</label>
+          <select name="restecg" class="form-select">
+            <option value="0">Normal</option>
+            <option value="1">ST-T Wave Abnormality</option>
+            <option value="2">Left Ventricular Hypertrophy</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-person-running"></i> Exercise Induced Angina</label>
+          <div class="toggle-group">
+            <label class="toggle-card">
+              <input type="radio" name="exang" value="0" checked />
+              <div class="tc-content">
+                <i class="fa-solid fa-xmark"></i>
+                <span>No</span>
+              </div>
+            </label>
+            <label class="toggle-card">
+              <input type="radio" name="exang" value="1" />
+              <div class="tc-content">
+                <i class="fa-solid fa-check"></i>
+                <span>Yes</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button type="button" class="btn btn-ghost" onclick="nextStep(1)">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+        <button type="button" class="btn btn-primary" onclick="nextStep(3)">
+          Next: Advanced Tests <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Step 3: Advanced Tests ──────────────────── -->
+    <div class="form-step hidden" id="step-3">
+      <div class="form-step-header">
+        <div class="step-icon-lg"><i class="fa-solid fa-microscope"></i></div>
+        <div>
+          <h2>Advanced Diagnostic Tests</h2>
+          <p>ST segment analysis and vascular assessment</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="oldpeak">
+            <i class="fa-solid fa-chart-area"></i> ST Depression (Oldpeak)
+          </label>
+          <div class="slider-wrap">
+            <input type="range" id="oldpeak" name="oldpeak" min="0" max="6.2" step="0.1" value="0" class="form-slider" oninput="updateVal('oldpeak','opVal')" />
+            <span class="slider-val" id="opVal">0.0</span>
+          </div>
+          <div class="slider-labels"><span>0</span><span>3.1</span><span>6.2</span></div>
+          <span class="form-hint">ST depression induced by exercise relative to rest</span>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-chart-simple"></i> Slope of Peak Exercise ST Segment</label>
+          <div class="select-cards select-cards-sm">
+            <label class="select-card">
+              <input type="radio" name="slope" value="0" />
+              <div class="sc-content">
+                <i class="fa-solid fa-arrow-up"></i>
+                <strong>Upsloping</strong>
+              </div>
+            </label>
+            <label class="select-card">
+              <input type="radio" name="slope" value="1" checked />
+              <div class="sc-content">
+                <i class="fa-solid fa-minus"></i>
+                <strong>Flat</strong>
+              </div>
+            </label>
+            <label class="select-card">
+              <input type="radio" name="slope" value="2" />
+              <div class="sc-content">
+                <i class="fa-solid fa-arrow-down"></i>
+                <strong>Downsloping</strong>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ca">
+            <i class="fa-solid fa-circle-nodes"></i> Number of Major Vessels (0–3)
+          </label>
+          <div class="number-selector">
+            <button type="button" class="ns-btn" onclick="changeNum('ca',-1)">−</button>
+            <input type="number" name="ca" id="ca" value="0" min="0" max="3" class="ns-input" readonly />
+            <button type="button" class="ns-btn" onclick="changeNum('ca',1)">+</button>
+          </div>
+          <span class="form-hint">Colored by flourosopy (0–3)</span>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-vial"></i> Thalassemia (Thal)</label>
+          <div class="select-cards select-cards-sm">
+            <label class="select-card">
+              <input type="radio" name="thal" value="1" />
+              <div class="sc-content">
+                <strong>Fixed Defect</strong>
+                <p>No blood flow in some areas</p>
+              </div>
+            </label>
+            <label class="select-card">
+              <input type="radio" name="thal" value="2" checked />
+              <div class="sc-content">
+                <strong>Normal</strong>
+                <p>Normal blood flow</p>
+              </div>
+            </label>
+            <label class="select-card">
+              <input type="radio" name="thal" value="3" />
+              <div class="sc-content">
+                <strong>Reversible Defect</strong>
+                <p>Stress-induced reduction</p>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary before submit -->
+      <div class="summary-card">
+        <div class="summary-header">
+          <i class="fa-solid fa-list-check text-green"></i>
+          <h4>Ready to Analyze</h4>
+        </div>
+        <p>All 13 clinical parameters collected. Click <strong>Analyze Risk</strong> to run the AI prediction.</p>
+      </div>
+
+      <div class="form-nav">
+        <button type="button" class="btn btn-ghost" onclick="nextStep(2)">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+        <button type="submit" class="btn btn-primary btn-xl" id="submitBtn">
+          <i class="fa-solid fa-brain"></i>
+          Analyze My Heart Risk
+          <span class="btn-loading hidden" id="btnLoader">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+          </span>
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<!-- ── Info Sidebar ────────────────────────────────── -->
+<div class="info-sidebar">
+  <div class="info-card">
+    <h4><i class="fa-solid fa-circle-info text-blue"></i> About the Model</h4>
+    <ul>
+      <li>Based on UCI Cleveland Heart Disease Dataset</li>
+      <li>Random Forest Classifier with 100 trees</li>
+      <li>87% average accuracy on test data</li>
+      <li>13 clinical features analyzed</li>
+    </ul>
+  </div>
+  <div class="info-card">
+    <h4><i class="fa-solid fa-shield-halved text-green"></i> Privacy Note</h4>
+    <p>Your data is processed locally in the session and never stored on any server or shared with third parties.</p>
+  </div>
+  <div class="info-card disclaimer">
+    <h4><i class="fa-solid fa-triangle-exclamation text-yellow"></i> Medical Disclaimer</h4>
+    <p>This tool is for educational and awareness purposes only. It is NOT a substitute for professional medical diagnosis. Always consult a qualified healthcare provider.</p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateVal(sliderId, displayId) {
+  const val = document.getElementById(sliderId).value;
+  document.getElementById(displayId).textContent = parseFloat(val).toFixed(sliderId === 'oldpeak' ? 1 : 0);
+  // Color-code based on thresholds
+  const el = document.getElementById(displayId);
+  if (sliderId === 'trestbps') {
+    el.style.color = val > 140 ? '#E74C3C' : val > 120 ? '#F39C12' : '#2ECC71';
+  } else if (sliderId === 'chol') {
+    el.style.color = val > 240 ? '#E74C3C' : val > 200 ? '#F39C12' : '#2ECC71';
+  } else if (sliderId === 'thalach') {
+    el.style.color = val < 100 ? '#E74C3C' : val < 130 ? '#F39C12' : '#2ECC71';
+  }
+}
+
+function changeNum(id, delta) {
+  const el = document.getElementById(id);
+  const min = parseInt(el.min);
+  const max = parseInt(el.max);
+  const val = parseInt(el.value) + delta;
+  el.value = Math.min(Math.max(val, min), max);
+}
+
+let currentStep = 1;
+
+function nextStep(step) {
+  document.getElementById(`step-${currentStep}`).classList.add('hidden');
+  document.getElementById(`step-${step}`).classList.remove('hidden');
+
+  // Update indicators
+  document.querySelectorAll('.step-ind').forEach((el, i) => {
+    el.classList.toggle('active', i + 1 === step);
+    el.classList.toggle('done', i + 1 < step);
+  });
+
+  // Update progress bar
+  const pct = step === 1 ? 33 : step === 2 ? 66 : 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  currentStep = step;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Submit loading state
+document.getElementById('predictForm').addEventListener('submit', () => {
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('btnLoader').classList.remove('hidden');
+});
+</script>
+{% endblock %}

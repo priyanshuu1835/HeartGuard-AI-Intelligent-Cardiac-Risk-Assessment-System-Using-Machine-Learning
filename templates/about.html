@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}About — HeartGuard AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">About HeartGuard AI</h1>
+    <p class="page-sub">Understanding the technology behind the prediction</p>
+  </div>
+</div>
+
+<!-- ── About Hero ─────────────────────────────────── -->
+<div class="about-hero">
+  <div class="about-hero-icon">
+    <i class="fa-solid fa-heart-pulse"></i>
+  </div>
+  <div class="about-hero-text">
+    <h2>AI-Powered Cardiac Risk Assessment</h2>
+    <p>HeartGuard AI uses a machine learning model trained on the UCI Cleveland Heart Disease Dataset to predict the likelihood of heart disease based on 13 clinical parameters. The system provides real-time risk scoring, personalized recommendations, and historical trend analysis.</p>
+  </div>
+</div>
+
+<!-- ── Model Info ──────────────────────────────────── -->
+<div class="about-grid">
+  <div class="about-card">
+    <div class="about-card-icon" style="--ac:#3498DB">
+      <i class="fa-solid fa-database"></i>
+    </div>
+    <h3>The Dataset</h3>
+    <ul>
+      <li><strong>Source:</strong> UCI Machine Learning Repository</li>
+      <li><strong>Name:</strong> Cleveland Heart Disease Dataset</li>
+      <li><strong>Records:</strong> 303 patients</li>
+      <li><strong>Features:</strong> 13 clinical parameters</li>
+      <li><strong>Labels:</strong> Binary (disease / no disease)</li>
+    </ul>
+  </div>
+
+  <div class="about-card">
+    <div class="about-card-icon" style="--ac:#E74C3C">
+      <i class="fa-solid fa-brain"></i>
+    </div>
+    <h3>The Model</h3>
+    <ul>
+      <li><strong>Algorithm:</strong> Random Forest Classifier</li>
+      <li><strong>Trees:</strong> 100 estimators</li>
+      <li><strong>Max Depth:</strong> 8 levels</li>
+      <li><strong>Accuracy:</strong> ~87% (cross-validated)</li>
+      <li><strong>Library:</strong> scikit-learn 1.3+</li>
+    </ul>
+  </div>
+
+  <div class="about-card">
+    <div class="about-card-icon" style="--ac:#2ECC71">
+      <i class="fa-solid fa-flask"></i>
+    </div>
+    <h3>Tech Stack</h3>
+    <ul>
+      <li><strong>Backend:</strong> Python Flask</li>
+      <li><strong>ML:</strong> scikit-learn, NumPy</li>
+      <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
+      <li><strong>Charts:</strong> Chart.js</li>
+      <li><strong>Icons:</strong> Font Awesome 6</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Features Explained ─────────────────────────── -->
+<div class="section-card">
+  <div class="section-card-header">
+    <h3><i class="fa-solid fa-list text-blue"></i> The 13 Clinical Features</h3>
+  </div>
+  <div class="features-table-wrap">
+    <table class="features-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature</th>
+          <th>Description</th>
+          <th>Normal Range</th>
+          <th>Risk Indicator</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><strong>Age</strong></td>
+          <td>Patient age in years</td>
+          <td>—</td>
+          <td>Higher age = higher risk</td>
+        </tr>
+        <tr>
+          <td>2</td><td><strong>Sex</strong></td>
+          <td>Biological sex (0=Female, 1=Male)</td>
+          <td>—</td>
+          <td>Males have higher baseline risk</td>
+        </tr>
+        <tr>
+          <td>3</td><td><strong>CP (Chest Pain Type)</strong></td>
+          <td>Type of chest pain (0–3)</td>
+          <td>Type 0 (Asymptomatic)</td>
+          <td>Typical angina = highest risk</td>
+        </tr>
+        <tr>
+          <td>4</td><td><strong>Trestbps</strong></td>
+          <td>Resting blood pressure (mmHg)</td>
+          <td>≤ 120 mmHg</td>
+          <td>> 140 mmHg is high</td>
+        </tr>
+        <tr>
+          <td>5</td><td><strong>Chol</strong></td>
+          <td>Serum cholesterol (mg/dl)</td>
+          <td>< 200 mg/dl</td>
+          <td>> 240 mg/dl is high</td>
+        </tr>
+        <tr>
+          <td>6</td><td><strong>FBS</strong></td>
+          <td>Fasting blood sugar > 120 mg/dl</td>
+          <td>0 (No)</td>
+          <td>1 (Yes) indicates diabetes risk</td>
+        </tr>
+        <tr>
+          <td>7</td><td><strong>Restecg</strong></td>
+          <td>Resting ECG results</td>
+          <td>0 (Normal)</td>
+          <td>Abnormalities indicate risk</td>
+        </tr>
+        <tr>
+          <td>8</td><td><strong>Thalach</strong></td>
+          <td>Maximum heart rate achieved (BPM)</td>
+          <td>220 − age</td>
+          <td>Low max HR indicates reduced capacity</td>
+        </tr>
+        <tr>
+          <td>9</td><td><strong>Exang</strong></td>
+          <td>Exercise-induced angina</td>
+          <td>0 (No)</td>
+          <td>1 (Yes) = strong risk indicator</td>
+        </tr>
+        <tr>
+          <td>10</td><td><strong>Oldpeak</strong></td>
+          <td>ST depression induced by exercise</td>
+          <td>< 1.0</td>
+          <td>> 2.0 indicates ischemia</td>
+        </tr>
+        <tr>
+          <td>11</td><td><strong>Slope</strong></td>
+          <td>Slope of peak exercise ST segment</td>
+          <td>2 (Upsloping)</td>
+          <td>Flat/Downsloping = risk</td>
+        </tr>
+        <tr>
+          <td>12</td><td><strong>CA</strong></td>
+          <td>Number of major vessels (0–3)</td>
+          <td>0</td>
+          <td>Higher CA = more blockage</td>
+        </tr>
+        <tr>
+          <td>13</td><td><strong>Thal</strong></td>
+          <td>Thalassemia type</td>
+          <td>2 (Normal)</td>
+          <td>Fixed/Reversible defect = risk</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Performance Metrics ─────────────────────────── -->
+<div class="metrics-section">
+  <h3 class="section-title-sm">Model Performance</h3>
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-val" data-target="87">0</div>
+      <div class="metric-pct">%</div>
+      <div class="metric-label">Accuracy</div>
+      <div class="metric-bar"><div class="metric-fill" style="width:87%"></div></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val" data-target="85">0</div>
+      <div class="metric-pct">%</div>
+      <div class="metric-label">Precision</div>
+      <div class="metric-bar"><div class="metric-fill" style="width:85%; background:#3498DB"></div></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val" data-target="88">0</div>
+      <div class="metric-pct">%</div>
+      <div class="metric-label">Recall</div>
+      <div class="metric-bar"><div class="metric-fill" style="width:88%; background:#2ECC71"></div></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val" data-target="86">0</div>
+      <div class="metric-pct">%</div>
+      <div class="metric-label">F1 Score</div>
+      <div class="metric-bar"><div class="metric-fill" style="width:86%; background:#9B59B6"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Disclaimer ─────────────────────────────────── -->
+<div class="disclaimer-full">
+  <div class="df-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+  <div class="df-body">
+    <h4>Important Medical Disclaimer</h4>
+    <p>HeartGuard AI is designed for <strong>educational and awareness purposes only</strong>. The predictions generated by this system are based on a statistical model and <strong>do not constitute a medical diagnosis</strong>. The accuracy and reliability of the predictions depend on the quality and completeness of the data entered.</p>
+    <p>Always consult a licensed and qualified healthcare professional, particularly a cardiologist, for medical advice, diagnosis, and treatment. Never disregard professional medical advice or delay seeking it because of information provided by this application.</p>
+    <p><strong>Emergency:</strong> If you experience chest pain, shortness of breath, or other cardiac symptoms, call emergency services (112/911) immediately.</p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Animate metric numbers
+document.querySelectorAll('.metric-val').forEach(el => {
+  const target = parseInt(el.dataset.target);
+  let cur = 0;
+  const step = Math.ceil(target / 60);
+  const id = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    el.textContent = cur;
+    if (cur >= target) clearInterval(id);
+  }, 20);
+});
+</script>
+{% endblock %}

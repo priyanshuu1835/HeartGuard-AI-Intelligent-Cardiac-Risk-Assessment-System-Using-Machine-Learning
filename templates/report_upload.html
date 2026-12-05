@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Upload Medical Report — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Medical Report OCR</h1><p class="page-sub">Upload a lab report and extract supported values into your assessment</p></div></div>
+<div class="section-card feature-card">
+  <h2><i class="fa-solid fa-file-arrow-up text-red"></i> Upload your report</h2>
+  <p>Supported: searchable or scanned PDF, PNG, JPG/JPEG, TIFF and BMP. Maximum file size: 10 MB.</p>
+  <form method="post" enctype="multipart/form-data" class="upload-form">
+    <label for="report">Choose report</label>
+    <input id="report" name="report" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp" required>
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Scan report</button>
+  </form>
+  <div class="info-card" style="margin-top:1.5rem"><strong>How it works</strong><ol><li>Text is extracted from digital PDFs; scanned PDFs and images use Tesseract OCR.</li><li>HeartGuard looks for explicitly labelled fields such as age, BP and cholesterol.</li><li>You review and correct every value before submitting the assessment.</li></ol></div>
+  <p class="xai-disclaimer">OCR can misread values and units. It does not interpret a report clinically. Verify all extracted values against the original document. Uploaded files are deleted after processing; extracted text is kept temporarily in your browser session for review.</p>
+</div>
+{% endblock %}

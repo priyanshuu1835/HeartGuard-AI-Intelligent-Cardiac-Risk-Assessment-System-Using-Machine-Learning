@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — HeartGuard AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Your heart health overview</p>
+  </div>
+  <a href="{{ url_for('predict') }}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> New Assessment
+  </a>
+</div>
+
+<!-- ── KPI Cards ──────────────────────────────────── -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon" style="--kc:#3498DB">
+      <i class="fa-solid fa-clipboard-list"></i>
+    </div>
+    <div class="kpi-info">
+      <span class="kpi-val">{{ total }}</span>
+      <span class="kpi-label">Total Assessments</span>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon" style="--kc:#E74C3C">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <div class="kpi-info">
+      <span class="kpi-val">{{ high_risk }}</span>
+      <span class="kpi-label">High Risk Results</span>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon" style="--kc:#2ECC71">
+      <i class="fa-solid fa-shield-heart"></i>
+    </div>
+    <div class="kpi-info">
+      <span class="kpi-val">{{ low_risk }}</span>
+      <span class="kpi-label">Low Risk Results</span>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon" style="--kc:#F39C12">
+      <i class="fa-solid fa-percent"></i>
+    </div>
+    <div class="kpi-info">
+      <span class="kpi-val">{{ avg_risk }}%</span>
+      <span class="kpi-label">Avg Risk Score</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts Row ─────────────────────────────────── -->
+<div class="dash-charts">
+  <div class="chart-card chart-lg">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-chart-line text-red"></i> Risk Score Trend</h3>
+      <span class="chart-period">Last {{ [recent|length, 7]|min }} assessments</span>
+    </div>
+    <div class="chart-body">
+      {% if total > 0 %}
+      <canvas id="trendChart" height="180"></canvas>
+      {% else %}
+      <div class="chart-empty">
+        <i class="fa-solid fa-chart-line"></i>
+        <p>No data yet. <a href="{{ url_for('predict') }}">Run your first assessment</a></p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="chart-card chart-sm">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-chart-pie text-blue"></i> Risk Distribution</h3>
+    </div>
+    <div class="chart-body">
+      {% if total > 0 %}
+      <canvas id="distChart" height="200"></canvas>
+      {% else %}
+      <div class="chart-empty">
+        <i class="fa-solid fa-chart-pie"></i>
+        <p>No data yet</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent Assessments ──────────────────────────── -->
+<div class="section-card">
+  <div class="section-card-header">
+    <h3><i class="fa-solid fa-clock-rotate-left text-purple"></i> Recent Assessments</h3>
+    <a href="{{ url_for('history') }}" class="btn btn-ghost btn-sm">View All</a>
+  </div>
+
+  {% if recent %}
+  <div class="recent-table">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Age / Sex</th>
+          <th>Risk Score</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in recent %}
+        <tr>
+          <td class="td-id">#{{ item.id }}</td>
+          <td class="td-date">{{ item.date }}</td>
+          <td>{{ item.age }} / {{ item.sex }}</td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar" style="width:{{ item.risk_percent }}%; background:{{ item.risk_color }}"></div>
+              <span>{{ item.risk_percent }}%</span>
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-{{ item.risk_level }}">{{ item.risk_label }}</span>
+          </td>
+          <td>
+            <a href="{{ url_for('predict') }}" class="btn btn-ghost btn-xs">
+              <i class="fa-solid fa-redo"></i> Retry
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="fa-solid fa-stethoscope"></i></div>
+    <h4>No Assessments Yet</h4>
+    <p>Complete your first heart risk assessment to see results here.</p>
+    <a href="{{ url_for('predict') }}" class="btn btn-primary">
+      <i class="fa-solid fa-stethoscope"></i> Start Assessment
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Quick Tips ──────────────────────────────────── -->
+<div class="tips-grid">
+  <div class="tip-card">
+    <div class="tip-icon"><i class="fa-solid fa-dumbbell"></i></div>
+    <h4>Exercise Regularly</h4>
+    <p>30 minutes of moderate exercise 5 days/week can reduce heart disease risk by 35%.</p>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon"><i class="fa-solid fa-apple-whole"></i></div>
+    <h4>Eat Heart-Healthy</h4>
+    <p>Mediterranean diet rich in omega-3s, fruits, and vegetables supports cardiovascular health.</p>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon"><i class="fa-solid fa-moon"></i></div>
+    <h4>Quality Sleep</h4>
+    <p>7–9 hours of quality sleep reduces inflammatory markers linked to heart disease.</p>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon"><i class="fa-solid fa-ban-smoking"></i></div>
+    <h4>Quit Smoking</h4>
+    <p>Smoking doubles the risk of heart disease. Quitting reduces risk within 1 year.</p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const trendRaw = {{ trend_data|safe }};
+
+if (trendRaw.length > 0 && document.getElementById('trendChart')) {
+  const labels = trendRaw.map(d => d.date.split(',')[0]);
+  const vals   = trendRaw.map(d => d.risk);
+
+  new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Risk Score %',
+        data: vals,
+        borderColor: '#E74C3C',
+        backgroundColor: 'rgba(231,76,60,0.12)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#E74C3C',
+        pointRadius: 5,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1A1D2E',
+          borderColor: '#E74C3C',
+          borderWidth: 1,
+          callbacks: { label: ctx => ` Risk: ${ctx.raw}%` }
+        }
+      },
+      scales: {
+        y: {
+          min: 0, max: 100,
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          ticks: { color: '#8892A4', callback: v => v + '%' }
+        },
+        x: {
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          ticks: { color: '#8892A4' }
+        }
+      }
+    }
+  });
+}
+
+// Distribution pie chart
+if (document.getElementById('distChart')) {
+  const low = {{ low_risk }};
+  const mod = {{ total - low_risk - high_risk }};
+  const high = {{ high_risk }};
+
+  new Chart(document.getElementById('distChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Low Risk', 'Moderate', 'High Risk'],
+      datasets: [{
+        data: [low || 0.01, mod || 0.01, high || 0.01],
+        backgroundColor: ['#2ECC71', '#F39C12', '#E74C3C'],
+        borderColor: '#1A1D2E',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#C5CDD8', padding: 12, boxWidth: 12 }
+        },
+        tooltip: {
+          backgroundColor: '#1A1D2E',
+          borderColor: '#333',
+          borderWidth: 1
+        }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

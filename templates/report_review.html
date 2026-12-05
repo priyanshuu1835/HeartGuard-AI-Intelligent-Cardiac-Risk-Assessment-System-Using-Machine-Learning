@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Review Extracted Report — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Review extracted values</h1><p class="page-sub">Source: {{ filename }} · Correct the fields before running the assessment</p></div></div>
+<div class="section-card">
+  <div class="info-card"><strong>Important:</strong> OCR values are suggestions, not verified medical data. Empty fields were not confidently found. Check the original report and complete all 13 fields.</div>
+  <form method="post" action="{{ url_for('predict') }}" id="reviewForm">
+    <div class="form-grid review-grid">
+      <div class="form-group"><label>Age (years)</label><input class="form-input" type="number" name="age" min="1" max="120" value="{{ fields.get('age','') }}" required></div>
+      <div class="form-group"><label>Sex</label><select class="form-select" name="sex" required><option value="">Select from report</option><option value="0" {% if fields.get('sex','')|string == '0' %}selected{% endif %}>Female</option><option value="1" {% if fields.get('sex','')|string == '1' %}selected{% endif %}>Male</option></select></div>
+      <div class="form-group"><label>Chest pain type (0–3)</label><select class="form-select" name="cp" required><option value="">Select code</option><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+      <div class="form-group"><label>Resting BP (mmHg)</label><input class="form-input" type="number" name="trestbps" value="{{ fields.get('trestbps','') }}" required></div>
+      <div class="form-group"><label>Cholesterol (mg/dL)</label><input class="form-input" type="number" name="chol" value="{{ fields.get('chol','') }}" required></div>
+      <div class="form-group"><label>Fasting blood sugar >120 mg/dL</label><select class="form-select" name="fbs" required><option value="">Select</option><option value="0">No</option><option value="1">Yes</option></select></div>
+      <div class="form-group"><label>Resting ECG (0–2)</label><select class="form-select" name="restecg" required><option value="">Select</option><option value="0">Normal (0)</option><option value="1">ST-T abnormality (1)</option><option value="2">LV hypertrophy (2)</option></select></div>
+      <div class="form-group"><label>Maximum heart rate (BPM)</label><input class="form-input" type="number" name="thalach" value="{{ fields.get('thalach','') }}" required></div>
+      <div class="form-group"><label>Exercise-induced angina</label><select class="form-select" name="exang" required><option value="">Select</option><option value="0">No</option><option value="1">Yes</option></select></div>
+      <div class="form-group"><label>ST depression (Oldpeak)</label><input class="form-input" type="number" step="0.1" name="oldpeak" value="{{ fields.get('oldpeak','0') }}" required></div>
+      <div class="form-group"><label>ST slope (0–2)</label><select class="form-select" name="slope" required><option value="">Select</option><option value="0">Upsloping</option><option value="1" selected>Flat</option><option value="2">Downsloping</option></select></div>
+      <div class="form-group"><label>Major vessels (0–3)</label><select class="form-select" name="ca" required><option value="">Select</option><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div class="form-group"><label>Thalassemia code</label><select class="form-select" name="thal" required><option value="">Select</option><option value="1">Fixed defect</option><option value="2">Normal</option><option value="3">Reversible defect</option></select></div>
+    </div>
+    <button class="btn btn-primary btn-xl" type="submit"><i class="fa-solid fa-brain"></i> Review complete — Analyze</button>
+  </form>
+</div>
+<details class="section-card" style="margin-top:1.5rem"><summary>View OCR-extracted text</summary><pre class="ocr-text">{{ extracted_text }}</pre></details>
+{% endblock %}

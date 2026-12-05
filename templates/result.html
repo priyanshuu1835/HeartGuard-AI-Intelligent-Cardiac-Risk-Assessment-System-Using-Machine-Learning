@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Result — HeartGuard AI{% endblock %}
+
+{% block content %}
+<div class="result-page">
+
+  <!-- ── Risk Score Hero ───────────────────────────── -->
+  <div class="result-hero">
+    <div class="result-hero-bg" style="--rc: {{ result.risk_color }}"></div>
+
+    <div class="result-badge">
+      <i class="fa-solid fa-brain"></i>
+      AI Analysis Complete
+    </div>
+
+    <div class="gauge-container">
+      <canvas id="gaugeChart" width="280" height="160"></canvas>
+      <div class="gauge-center">
+        <span class="gauge-pct" id="gaugeNum">0</span>
+        <span class="gauge-unit">%</span>
+        <span class="gauge-label" style="color:{{ result.risk_color }}">{{ result.risk_label }}</span>
+      </div>
+    </div>
+
+    <div class="result-title">
+      {% if result.risk_level == 'low' %}
+        <i class="fa-solid fa-shield-heart" style="color:#2ECC71"></i>
+        <h2 style="color:#2ECC71">Low Risk of Heart Disease</h2>
+      {% elif result.risk_level == 'moderate' %}
+        <i class="fa-solid fa-triangle-exclamation" style="color:#F39C12"></i>
+        <h2 style="color:#F39C12">Moderate Risk Detected</h2>
+      {% else %}
+        <i class="fa-solid fa-circle-exclamation" style="color:#E74C3C"></i>
+        <h2 style="color:#E74C3C">High Risk — Seek Medical Advice</h2>
+      {% endif %}
+    </div>
+
+    <div class="result-meta">
+      <span><i class="fa-solid fa-user"></i> {{ result.age }} years, {{ result.sex }}</span>
+      <span><i class="fa-solid fa-calendar"></i> {{ result.date }}</span>
+    </div>
+  </div>
+
+  <!-- ── Result Grid ───────────────────────────────── -->
+  <div class="result-grid">
+
+    <!-- Feature Importance Chart -->
+    <div class="result-card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-chart-bar text-blue"></i> Key Risk Factors</h3>
+        <span class="card-sub">AI feature importance analysis</span>
+      </div>
+      <canvas id="importanceChart" height="240"></canvas>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="result-card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-list-check text-green"></i> Recommendations</h3>
+        <span class="card-sub">Personalized health advice</span>
+      </div>
+      <div class="recs-list">
+        {% for rec in recommendations %}
+        <div class="rec-item rec-{{ rec.severity }}">
+          <div class="rec-icon">{{ rec.icon }}</div>
+          <div class="rec-body">
+            <strong>{{ rec.title }}</strong>
+            <p>{{ rec.desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Input Summary -->
+    <div class="result-card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-clipboard text-purple"></i> Your Input Summary</h3>
+        <span class="card-sub">Clinical parameters submitted</span>
+      </div>
+      <div class="params-grid">
+        <div class="param-item">
+          <span class="param-label">Age</span>
+          <span class="param-val">{{ result.features.age }} yrs</span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Sex</span>
+          <span class="param-val">{{ result.sex }}</span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Chest Pain</span>
+          <span class="param-val">Type {{ result.features.cp }}</span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Resting BP</span>
+          <span class="param-val {% if result.features.trestbps > 140 %}val-danger{% elif result.features.trestbps > 120 %}val-warning{% else %}val-ok{% endif %}">
+            {{ result.features.trestbps }} mmHg
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Cholesterol</span>
+          <span class="param-val {% if result.features.chol > 240 %}val-danger{% elif result.features.chol > 200 %}val-warning{% else %}val-ok{% endif %}">
+            {{ result.features.chol }} mg/dl
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Fasting BS</span>
+          <span class="param-val {% if result.features.fbs == 1 %}val-warning{% else %}val-ok{% endif %}">
+            {% if result.features.fbs == 1 %}> 120 mg/dl{% else %}Normal{% endif %}
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">ECG Result</span>
+          <span class="param-val">
+            {% if result.features.restecg == 0 %}Normal
+            {% elif result.features.restecg == 1 %}ST-T Abnormal
+            {% else %}LV Hypertrophy{% endif %}
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Max HR</span>
+          <span class="param-val {% if result.features.thalach < 120 %}val-danger{% elif result.features.thalach < 140 %}val-warning{% else %}val-ok{% endif %}">
+            {{ result.features.thalach }} BPM
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Exercise Angina</span>
+          <span class="param-val {% if result.features.exang == 1 %}val-danger{% else %}val-ok{% endif %}">
+            {% if result.features.exang == 1 %}Yes{% else %}No{% endif %}
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">ST Depression</span>
+          <span class="param-val {% if result.features.oldpeak > 2 %}val-danger{% elif result.features.oldpeak > 1 %}val-warning{% else %}val-ok{% endif %}">
+            {{ result.features.oldpeak }}
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">ST Slope</span>
+          <span class="param-val">
+            {% if result.features.slope == 0 %}Upsloping
+            {% elif result.features.slope == 1 %}Flat
+            {% else %}Downsloping{% endif %}
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Vessels</span>
+          <span class="param-val {% if result.features.ca > 1 %}val-danger{% elif result.features.ca > 0 %}val-warning{% else %}val-ok{% endif %}">
+            {{ result.features.ca }}
+          </span>
+        </div>
+        <div class="param-item">
+          <span class="param-label">Thalassemia</span>
+          <span class="param-val">
+            {% if result.features.thal == 1 %}Fixed Defect
+            {% elif result.features.thal == 2 %}Normal
+            {% else %}Reversible{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Risk Indicator Card -->
+    <div class="result-card risk-indicator-card" style="--rc: {{ result.risk_color }}">
+      <div class="ri-icon">
+        {% if result.risk_level == 'low' %}
+          <i class="fa-solid fa-heart-circle-check"></i>
+        {% elif result.risk_level == 'moderate' %}
+          <i class="fa-solid fa-heart-circle-exclamation"></i>
+        {% else %}
+          <i class="fa-solid fa-heart-circle-xmark"></i>
+        {% endif %}
+      </div>
+      <div class="ri-text">
+        <h3>{{ result.risk_label }}</h3>
+        <div class="ri-score">
+          <div class="ri-bar-bg">
+            <div class="ri-bar-fill" style="width:{{ result.risk_percent }}%; background:{{ result.risk_color }}"></div>
+          </div>
+          <span>{{ result.risk_percent }}%</span>
+        </div>
+        {% if result.risk_level == 'low' %}
+        <p>Your cardiovascular indicators are within healthy ranges. Continue monitoring annually.</p>
+        {% elif result.risk_level == 'moderate' %}
+        <p>Some elevated risk factors detected. Lifestyle changes and regular monitoring recommended.</p>
+        {% else %}
+        <p>Multiple high-risk indicators present. Please consult a cardiologist promptly.</p>
+        {% endif %}
+      </div>
+      <div class="ri-actions">
+        <a href="{{ url_for('predict') }}" class="btn btn-ghost">
+          <i class="fa-solid fa-redo"></i> New Assessment
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+          <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Disclaimer ─────────────────────────────────── -->
+  <div class="result-disclaimer">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <p><strong>Medical Disclaimer:</strong> This prediction is generated by a machine learning model for educational purposes only. It is NOT a clinical diagnosis. Always consult a qualified medical professional for health decisions.</p>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const riskPct = {{ result.risk_percent }};
+const riskColor = '{{ result.risk_color }}';
+const featureData = {{ feature_importance_json|safe }};
+
+// ── Gauge Chart (semicircle) ──────────────────────────
+const gaugeCtx = document.getElementById('gaugeChart').getContext('2d');
+const gaugeChart = new Chart(gaugeCtx, {
+  type: 'doughnut',
+  data: {
+    datasets: [{
+      data: [riskPct, 100 - riskPct, 100],
+      backgroundColor: [riskColor, 'rgba(255,255,255,0.07)', 'transparent'],
+      borderWidth: 0,
+      circumference: 180,
+      rotation: -90,
+    }]
+  },
+  options: {
+    responsive: false,
+    cutout: '75%',
+    plugins: { legend: { display: false }, tooltip: { enabled: false } }
+  }
+});
+
+// Animate gauge number
+let current = 0;
+const target = riskPct;
+const step = Math.ceil(target / 60);
+const counter = setInterval(() => {
+  current = Math.min(current + step, target);
+  document.getElementById('gaugeNum').textContent = current.toFixed(1);
+  if (current >= target) clearInterval(counter);
+}, 25);
+
+// ── Feature Importance Bar Chart ─────────────────────
+if (featureData.length > 0 && document.getElementById('importanceChart')) {
+  const top6 = featureData.slice(0, 6);
+  const labels = top6.map(f => f.name);
+  const vals   = top6.map(f => f.value);
+  const colors = vals.map(v => v > 20 ? '#E74C3C' : v > 12 ? '#F39C12' : '#3498DB');
+
+  new Chart(document.getElementById('importanceChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Importance %',
+        data: vals,
+        backgroundColor: colors,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1A1D2E',
+          borderColor: '#333',
+          borderWidth: 1,
+          callbacks: { label: ctx => ` ${ctx.raw}%` }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          ticks: { color: '#8892A4', callback: v => v + '%' }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#C5CDD8' }
+        }
+      }
+    }
+  });
+}
+
+// ── Animate recommendation items ──────────────────────
+document.querySelectorAll('.rec-item').forEach((el, i) => {
+  el.style.animationDelay = `${i * 0.1}s`;
+  el.classList.add('fade-in-up');
+});
+</script>
+{% endblock %}

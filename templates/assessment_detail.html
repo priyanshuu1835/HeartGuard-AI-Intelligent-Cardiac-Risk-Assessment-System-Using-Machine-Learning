@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Assessment #{{ record.id if record else 'Not Found' }} — HeartGuard AI{% endblock %}
+{% block content %}
+{% if not record %}
+<div class="page-header"><div><h1 class="page-title">Assessment Not Found</h1><p class="page-sub">This assessment may have been cleared from your session.</p></div></div>
+<div class="section-card"><p>We couldn't find this assessment in the current session.</p><a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to Dashboard</a></div>
+{% else %}
+<div class="page-header">
+  <div><h1 class="page-title">Assessment #{{ record.id }}</h1><p class="page-sub">Individual result · {{ record.date }}</p></div>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+</div>
+<div class="kpi-grid assessment-kpis">
+  <div class="kpi-card"><div class="kpi-icon" style="--kc:{{ record.risk_color }}"><i class="fa-solid fa-gauge-high"></i></div><div class="kpi-info"><span class="kpi-val">{{ record.risk_percent }}%</span><span class="kpi-label">Model Risk Score</span></div></div>
+  <div class="kpi-card"><div class="kpi-icon" style="--kc:{{ record.risk_color }}"><i class="fa-solid fa-heart-pulse"></i></div><div class="kpi-info"><span class="kpi-val">{{ record.risk_label }}</span><span class="kpi-label">Predicted category</span></div></div>
+  <div class="kpi-card"><div class="kpi-icon" style="--kc:#3498DB"><i class="fa-solid fa-user"></i></div><div class="kpi-info"><span class="kpi-val">{{ record.age }} / {{ record.sex }}</span><span class="kpi-label">Age / Sex</span></div></div>
+</div>
+<div class="section-card assessment-detail-card">
+  <div class="section-card-header"><h3><i class="fa-solid fa-clipboard-check text-blue"></i> Recorded Assessment Inputs</h3><span class="badge badge-{{ record.risk_level }}">{{ record.risk_label }}</span></div>
+  {% set feature_labels = {'age':'Age','sex':'Sex code','cp':'Chest pain type','trestbps':'Resting blood pressure (mmHg)','chol':'Cholesterol (mg/dL)','fbs':'Fasting blood sugar flag','restecg':'Resting ECG code','thalach':'Maximum heart rate (BPM)','exang':'Exercise-induced angina flag','oldpeak':'ST depression','slope':'ST slope code','ca':'Major vessels code','thal':'Thalassemia code'} %}
+  <div class="assessment-input-grid">
+    {% for key, label in feature_labels.items() %}
+    <div class="assessment-input"><span>{{ label }}</span><strong>{{ record.features.get(key, '—') }}</strong></div>
+    {% endfor %}
+  </div>
+</div>
+<div class="section-card assessment-detail-card">
+  <div class="section-card-header"><h3><i class="fa-solid fa-brain text-purple"></i> Explainable AI — Why the model gave this score</h3></div>
+  <p class="assessment-explainer">SHAP and LIME explanations describe how input values influenced this model's prediction. They do not prove medical causation.</p>
+  <div class="explain-columns">
+    <div class="explain-panel"><h4>SHAP factors</h4>
+      {% if record.shap_factors %}<ul>{% for factor in record.shap_factors %}<li><span>{{ factor.feature|default(factor.name|default('Input factor')) }}</span><strong>{{ factor.direction_label|default(factor.direction|default('Contribution')) }}{% if factor.value is defined %} ({{ factor.value }}){% endif %}</strong></li>{% endfor %}</ul>
+      {% else %}<p>No SHAP explanation was saved for this assessment. Run a new assessment after installing the required dependencies.</p>{% endif %}
+    </div>
+    <div class="explain-panel"><h4>LIME factors</h4>
+      {% if record.lime_factors %}<ul>{% for factor in record.lime_factors %}<li><span>{{ factor.feature|default(factor.name|default('Input factor')) }}</span><strong>{{ factor.direction_label|default(factor.direction|default('Contribution')) }}{% if factor.value is defined %} ({{ factor.value }}){% endif %}</strong></li>{% endfor %}</ul>
+      {% else %}<p>No LIME explanation was saved for this assessment. Run a new assessment after installing the required dependencies.</p>{% endif %}
+    </div>
+  </div>
+  {% if record.explanation_note %}<p class="assessment-explainer">{{ record.explanation_note }}</p>{% endif %}
+</div>
+<div class="section-card assessment-detail-card">
+  <div class="section-card-header"><h3><i class="fa-solid fa-notes-medical text-red"></i> Symptoms and next steps</h3></div>
+  <p>High blood pressure and high cholesterol often cause no noticeable symptoms. Chest discomfort, shortness of breath, unusual fatigue, or dizziness can occur with some cardiovascular conditions but are not specific to them.</p>
+  <p><strong>Seek emergency medical help</strong> for severe or new chest pain, significant difficulty breathing, fainting, or stroke-like symptoms. Arrange a healthcare professional review of concerning measurements.</p>
+  <p class="assessment-explainer">This result is an educational model output, not a diagnosis or a confirmed probability of having heart disease.</p>
+</div>
+{% endif %}
+{% endblock %}

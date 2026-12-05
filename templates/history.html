@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}History — HeartGuard AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Assessment History</h1>
+    <p class="page-sub">All your past heart risk predictions</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('predict') }}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> New
+    </a>
+    {% if history %}
+    <a href="{{ url_for('clear_history') }}" class="btn btn-danger" onclick="return confirm('Clear all history?')">
+      <i class="fa-solid fa-trash"></i> Clear
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if history %}
+
+<!-- ── History Stats ────────────────────────────────── -->
+<div class="history-stats">
+  <div class="hs-item">
+    <span class="hs-val">{{ history|length }}</span>
+    <span class="hs-label">Total Records</span>
+  </div>
+  <div class="hs-item">
+    <span class="hs-val" style="color:#E74C3C">
+      {{ history | selectattr('risk_level','eq','high') | list | length }}
+    </span>
+    <span class="hs-label">High Risk</span>
+  </div>
+  <div class="hs-item">
+    <span class="hs-val" style="color:#F39C12">
+      {{ history | selectattr('risk_level','eq','moderate') | list | length }}
+    </span>
+    <span class="hs-label">Moderate Risk</span>
+  </div>
+  <div class="hs-item">
+    <span class="hs-val" style="color:#2ECC71">
+      {{ history | selectattr('risk_level','eq','low') | list | length }}
+    </span>
+    <span class="hs-label">Low Risk</span>
+  </div>
+</div>
+
+<!-- ── History Table ────────────────────────────────── -->
+<div class="history-table-wrap">
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Date & Time</th>
+        <th>Demographics</th>
+        <th>Resting BP</th>
+        <th>Cholesterol</th>
+        <th>Max HR</th>
+        <th>Risk Score</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in history %}
+      <tr class="history-row">
+        <td class="td-id">#{{ item.id }}</td>
+        <td class="td-date">
+          <span>{{ item.date }}</span>
+        </td>
+        <td>
+          <div class="demo-cell">
+            <span class="demo-age">{{ item.age }}y</span>
+            <span class="demo-sex">{{ item.sex }}</span>
+          </div>
+        </td>
+        <td>
+          <span class="{% if item.features.trestbps > 140 %}text-red{% elif item.features.trestbps > 120 %}text-yellow{% else %}text-green{% endif %}">
+            {{ item.features.trestbps }} mmHg
+          </span>
+        </td>
+        <td>
+          <span class="{% if item.features.chol > 240 %}text-red{% elif item.features.chol > 200 %}text-yellow{% else %}text-green{% endif %}">
+            {{ item.features.chol }} mg/dl
+          </span>
+        </td>
+        <td>{{ item.features.thalach }} BPM</td>
+        <td>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar" style="width:{{ item.risk_percent }}%; background:{{ item.risk_color }}"></div>
+            <span>{{ item.risk_percent }}%</span>
+          </div>
+        </td>
+        <td>
+          <span class="badge badge-{{ item.risk_level }}">{{ item.risk_label }}</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ── Individual XAI Explanations ───────────────────── -->
+<div class="xai-history-heading">
+  <h2><i class="fa-solid fa-brain text-blue"></i> Risk Explanation &amp; Possible Symptoms</h2>
+  <p>SHAP and LIME explain which recorded inputs influenced each model prediction. They do not establish medical causes.</p>
+</div>
+{% for item in history %}
+<section class="section-card xai-record">
+  <div class="xai-record-header">
+    <div>
+      <h3>Assessment #{{ item.id }} <span class="badge badge-{{ item.risk_level }}">{{ item.risk_label }}</span></h3>
+      <p>{{ item.date }} · Risk score: <strong>{{ item.risk_percent }}%</strong></p>
+    </div>
+  </div>
+  <div class="xai-grid">
+    <div class="xai-panel">
+      <h4><i class="fa-solid fa-chart-column"></i> SHAP — Individual feature contributions</h4>
+      {% if item.shap_available and item.shap_factors %}
+        <p class="xai-help">Positive values push the model toward a higher predicted risk; negative values push it lower. Values are in model-output units, not percentages.</p>
+        {% for factor in item.shap_factors %}
+        <div class="xai-factor">
+          <div class="xai-factor-top"><span>{{ factor.name }}</span><strong class="{% if factor.value > 0 %}text-red{% elif factor.value < 0 %}text-green{% endif %}">{{ '%+.5f'|format(factor.value) }}</strong></div>
+          <div class="xai-direction">{{ factor.direction_label }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="xai-unavailable">SHAP explanation not available for this record. New assessments will include SHAP results once the package is installed and working.</p>
+      {% endif %}
+    </div>
+    <div class="xai-panel">
+      <h4><i class="fa-solid fa-magnifying-glass-chart"></i> LIME — Local explanation</h4>
+      {% if item.lime_available and item.lime_factors %}
+        <p class="xai-help">LIME approximates the model around this specific assessment. A positive weight supports the higher-risk class; a negative weight supports the lower-risk class.</p>
+        {% for factor in item.lime_factors %}
+        <div class="xai-factor">
+          <div class="xai-factor-top"><span>{{ factor.name }}</span><strong class="{% if factor.value > 0 %}text-red{% elif factor.value < 0 %}text-green{% endif %}">{{ '%+.5f'|format(factor.value) }}</strong></div>
+          <div class="xai-direction">{{ factor.direction_label }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="xai-unavailable">LIME explanation not available for this record. Install the project dependencies and create a new assessment.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="xai-panel xai-medical-context">
+    <h4><i class="fa-solid fa-heart-pulse"></i> Possible symptoms &amp; warning signs</h4>
+    <p>High blood pressure and high cholesterol often cause no noticeable symptoms. Cardiovascular conditions can sometimes involve chest discomfort, shortness of breath, unusual fatigue, dizziness, or discomfort in the arm, back, neck, or jaw; these symptoms are not specific to heart disease.</p>
+    <p class="xai-alert"><strong>Seek emergency medical care</strong> for new or severe chest pain, severe difficulty breathing, fainting, or other sudden severe symptoms.</p>
+    <h4><i class="fa-solid fa-user-doctor"></i> Recommended next steps</h4>
+    <p>Discuss these measurements and the model output with a qualified healthcare professional. Do not use this prediction to diagnose a condition or change medication without medical advice.</p>
+    <p class="xai-disclaimer">{{ item.explanation_note }} SHAP/LIME identify model associations, not biological causes. They can be inaccurate and should be interpreted alongside clinical evaluation.</p>
+  </div>
+</section>
+{% endfor %}
+
+<!-- ── History Timeline Chart ───────────────────────── -->
+<div class="section-card" style="margin-top:2rem">
+  <div class="chart-header">
+    <h3><i class="fa-solid fa-timeline text-blue"></i> Risk Score Timeline</h3>
+  </div>
+  <canvas id="historyChart" height="140"></canvas>
+</div>
+
+{% else %}
+
+<div class="empty-state empty-state-lg">
+  <div class="empty-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+  <h4>No History Yet</h4>
+  <p>Your assessment history will appear here after you complete your first prediction.</p>
+  <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+    <i class="fa-solid fa-stethoscope"></i> Start Your First Assessment
+  </a>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{% if history %}
+<script>
+const histData = [
+  {% for item in history|reverse %}
+  { date: '{{ item.date.split(",")[0] }}', risk: {{ item.risk_percent }}, color: '{{ item.risk_color }}' },
+  {% endfor %}
+];
+
+if (document.getElementById('historyChart') && histData.length > 0) {
+  new Chart(document.getElementById('historyChart'), {
+    type: 'line',
+    data: {
+      labels: histData.map(d => d.date),
+      datasets: [{
+        label: 'Risk %',
+        data: histData.map(d => d.risk),
+        borderColor: '#E74C3C',
+        backgroundColor: 'rgba(231,76,60,0.10)',
+        borderWidth: 2,
+        pointBackgroundColor: histData.map(d => d.color),
+        pointRadius: 6,
+        pointHoverRadius: 8,
+        fill: true,
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1A1D2E',
+          borderColor: '#555',
+          borderWidth: 1,
+          callbacks: { label: ctx => ` Risk Score: ${ctx.raw}%` }
+        }
+      },
+      scales: {
+        y: {
+          min: 0, max: 100,
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#8892A4', callback: v => v + '%' }
+        },
+        x: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#8892A4' }
+        }
+      }
+    }
+  });
+}
+</script>
+{% endif %}
+{% endblock %}
